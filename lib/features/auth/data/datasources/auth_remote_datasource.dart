@@ -25,7 +25,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
 @override
   Future<PerfilTrabajador> login(String rut, String password) async {
     try {
-      final String rutEscrito = rut.trim(); // Ej: RUT_DE_EJEMPLO
+      final String rutEscrito = rut.trim().toUpperCase(); // Ej: RUT_DE_EJEMPLO
       final String rutSinPuntos = rutEscrito.replaceAll('.', ''); // Ej: RUT_DE_EJEMPLO
       final String rutLimpioTotal = rutSinPuntos.replaceAll('-', ''); // Ej: RUT_COMPACTO
 
