@@ -1,314 +1,463 @@
-# Proyecto - Sistema de Gestión de Imprenta
+# Sistema de Gestión de Imprenta
 
-Aplicación Flutter para gestión integral de operaciones de imprenta con autenticación basada en Firebase, control de inventario, gestión de trabajadores y órdenes de producción.
+Aplicación desarrollada en **Flutter** para la gestión integral de las operaciones de una imprenta. El sistema permite administrar trabajadores, órdenes de trabajo, inventario, asistencia y notificaciones, incorporando autenticación, control de acceso por roles y auditoría de acciones.
 
-## Descripción General
+## Descripción general
 
-Sistema completo de gestión empresarial con:
-- Autenticación y control de acceso por roles
-- Gestión de trabajadores y perfiles
-- Órdenes de producción
-- Control de inventario (insumos, bodega y proveedores)
-- Registro de asistencia con marcaje de entrada/salida
-- Notificaciones internas en tiempo real
-- Auditoría y seguridad (bloqueos por intentos fallidos)
+El sistema está orientado a facilitar la gestión de las principales operaciones de una imprenta mediante una aplicación centralizada.
 
----
+### Funcionalidades principales
 
-## Librerías y Dependencias
-
-### Dependencias Principales
-
-| Librería | Versión | Propósito |
-|----------|---------|----------|
-| `flutter` | SDK | Framework base |
-| `firebase_core` | ^4.9.0 | Inicialización de Firebase |
-| `firebase_auth` | ^6.5.1 | Autenticación y gestión de usuarios |
-| `cloud_firestore` | ^6.4.1 | Base de datos NoSQL en tiempo real |
-| `provider` | ^6.1.5+1 | Gestión de estado (ViewModel pattern) |
-| `cupertino_icons` | ^1.0.8 | Iconografía iOS |
-| `intl` | ^0.20.2 | Internacionalización y formateo de datos |
-| `shared_preferences` | ^2.5.5 | Almacenamiento local de preferencias |
-| `rut_validator` | *local* | Validación de RUT (paquete local) |
-
-### Dependencias de Desarrollo
-
-| Librería | Versión | Propósito |
-|----------|---------|----------|
-| `flutter_test` | SDK | Framework de testing |
-| `flutter_lints` | ^6.0.0 | Análisis estático de código |
-
-### Entorno Requerido
-
-```yaml
-SDK de Dart: ^3.11.1
-SDK de Flutter: Última versión estable recomendada
-```
+* Autenticación de usuarios.
+* Control de acceso basado en roles (RBAC).
+* Gestión de trabajadores y perfiles.
+* Gestión de órdenes de trabajo.
+* Administración de insumos e inventario.
+* Gestión de bodega y proveedores.
+* Registro de asistencia.
+* Sistema de notificaciones internas.
+* Auditoría de acciones.
+* Bloqueo automático ante múltiples intentos de acceso fallidos.
 
 ---
 
-## Requisitos del Sistema
+## Tecnologías utilizadas
 
-- **Flutter SDK**: >= 3.5.0
-- **Dart SDK**: >= 3.11.1
-- **Android**: Mínimo API 21
-- **Web**: Chrome, Firefox, Safari, Edge (con Firebase habilitado)
-- **Acceso a Internet**: Requerido para conectar con Firebase
+| Tecnología                  | Uso                                         |
+| --------------------------- | ------------------------------------------- |
+| **Flutter**                 | Desarrollo de la aplicación multiplataforma |
+| **Dart**                    | Lenguaje de programación                    |
+| **Firebase Authentication** | Autenticación de usuarios                   |
+| **Cloud Firestore**         | Almacenamiento y sincronización de datos    |
+| **Provider**                | Gestión de estado                           |
+| **Shared Preferences**      | Persistencia de preferencias locales        |
 
----
+### Dependencias principales
 
-## Backend - Firebase
+| Librería             |  Versión | Propósito                           |
+| -------------------- | -------: | ----------------------------------- |
+| `firebase_core`      |   ^4.9.0 | Inicialización de Firebase          |
+| `firebase_auth`      |   ^6.5.1 | Autenticación y gestión de usuarios |
+| `cloud_firestore`    |   ^6.4.1 | Base de datos NoSQL                 |
+| `provider`           | ^6.1.5+1 | Gestión de estado                   |
+| `cupertino_icons`    |   ^1.0.8 | Iconografía                         |
+| `intl`               |  ^0.20.2 | Formateo e internacionalización     |
+| `shared_preferences` |   ^2.5.5 | Almacenamiento local                |
+| `rut_validator`      |    Local | Validación de RUT                   |
 
-### Descripción
+### Dependencias de desarrollo
 
-El backend utiliza **Firebase** como servicio principal, específicamente:
-
-- **Firebase Authentication**: Gestión de usuarios y sesiones
-- **Cloud Firestore**: Base de datos en tiempo real
-
-### Proyecto Firebase
-
-```
-Nombre del Proyecto: YOUR_FIREBASE_PROJECT_ID
-Project ID: YOUR_FIREBASE_PROJECT_ID
-```
-
-### Credenciales Web
-
-```
-API Key: YOUR_FIREBASE_API_KEY
-Auth Domain: YOUR_FIREBASE_AUTH_DOMAIN
-Project ID: YOUR_FIREBASE_PROJECT_ID
-Storage Bucket: YOUR_FIREBASE_STORAGE_BUCKET
-Messaging Sender ID: YOUR_FIREBASE_MESSAGING_SENDER_ID
-App ID (Web): YOUR_FIREBASE_ANDROID_APP_ID
-```
-
-### Colecciones de Firestore
-
-| Colección | Descripción |
-|-----------|-------------|
-| `users` | Información de usuarios autenticados |
-| `trabajadores` | Perfil de trabajadores con cargo y rol |
-| `ordenes_trabajo` | Órdenes de producción |
-| `insumos` | Catálogo de insumos/materiales |
-| `movimiento_bodega` | Historial de entradas/salidas de inventario |
-| `proveedores` | Información de proveedores |
-| `asistencia` | Registros de asistencia |
-| `notificaciones_internas` | Notificaciones del sistema |
-| `bloqueos_seguridad` | Control de intentos fallidos y bloqueos |
-| `auditorias` | Registros de auditoría |
-
-### Cómo Conectarse a Firebase
-
-#### **Opción 1: Configuración Automática (Android/iOS)**
-
-```bash
-# Instalar CLI de Firebase
-npm install -g firebase-tools
-
-# Conectarse a la cuenta de Firebase
-firebase login
-
-# Configurar el proyecto automáticamente
-flutterfire configure --project=YOUR_FIREBASE_PROJECT_ID
-```
-
-#### **Opción 2: Configuración Manual (Android/Web)**
-
-1. **Descargar configuraciones:**
-   - Para Android: `google-services.json` → `android/app/`
-   - Para Web: Ya está configurado en `lib/main.dart`
-
-### Reglas de Seguridad (Firestore)
-
-Las reglas deben configurarse en la consola de Firebase para:
-
-- Validar autenticación del usuario
-- Validar rol y cargo del usuario
-- Controlar acceso a colecciones específicas
-- Auditar cambios
-
-**Consola Firebase**: [https://console.firebase.google.com/project/YOUR_FIREBASE_PROJECT_ID](https://console.firebase.google.com/project/YOUR_FIREBASE_PROJECT_ID)
+| Librería        | Versión | Propósito                   |
+| --------------- | ------: | --------------------------- |
+| `flutter_test`  |     SDK | Pruebas automatizadas       |
+| `flutter_lints` |  ^6.0.0 | Análisis estático de código |
 
 ---
 
-## Configuración Inicial
+## Requisitos
+
+Para ejecutar el proyecto se requiere:
+
+* Flutter SDK compatible con Dart 3.11.1.
+* Dart SDK 3.11.1 o superior.
+* Android API 21 o superior para ejecución en Android.
+* Navegador compatible para ejecución web.
+* Conexión a Internet para utilizar los servicios de Firebase.
+
+---
+
+## Instalación
 
 ### 1. Clonar el repositorio
 
 ```bash
 git clone https://github.com/Mikrr0/Imprenta.git
-cd proyecto
+cd Imprenta
 ```
 
-### 2. Instalar dependencias
+### 2. Instalar las dependencias
 
 ```bash
 flutter pub get
 ```
 
-### 3. Configurar Firebase (si no está configurado)
+### 3. Configurar Firebase
+
+Si el entorno local todavía no está configurado, utilizar FlutterFire CLI:
 
 ```bash
 flutterfire configure --project=YOUR_FIREBASE_PROJECT_ID
 ```
 
+Este proceso genera la configuración necesaria para conectar la aplicación con Firebase.
+
 ### 4. Ejecutar la aplicación
 
-```bash
-# En dispositivo Android o emulador
-flutter run
+Para ejecutar en un dispositivo Android o emulador:
 
-# En navegador web
+```bash
+flutter run
+```
+
+Para ejecutar en Google Chrome:
+
+```bash
 flutter run -d chrome
 ```
 
-### 5. Compilar para Producción
+---
 
-```bash
-# APK para Android
-flutter build apk --release
-# Ubicación: build/app/outputs/flutter-apk/app-release.apk (50.7 MB)
+## Firebase
 
-# Versión Web
-flutter build web --release --base-href "./"
-# Ubicación: build/web/
-```
+El sistema utiliza Firebase como backend principal.
 
-### Credenciales de Prueba
+### Servicios utilizados
 
-Solicitar credenciales al administrador del sistema para:
-- **Operario de Impresión** (Rol: Operario)
-- **Jefe de Taller** (Rol: Jefe)
-- **Administrador** (Rol: Administrador - Acceso total)
+#### Firebase Authentication
+
+Se utiliza para:
+
+* Autenticación de usuarios.
+* Gestión de sesiones.
+* Recuperación de contraseñas.
+* Control de acceso a la aplicación.
+
+#### Cloud Firestore
+
+Se utiliza para almacenar y sincronizar la información del sistema.
+
+### Colecciones principales
+
+| Colección                 | Descripción                                  |
+| ------------------------- | -------------------------------------------- |
+| `users`                   | Información asociada a usuarios autenticados |
+| `trabajadores`            | Datos y perfiles de trabajadores             |
+| `ordenes_trabajo`         | Órdenes de producción                        |
+| `insumos`                 | Catálogo de insumos y materiales             |
+| `movimiento_bodega`       | Movimientos de entrada y salida              |
+| `proveedores`             | Información de proveedores                   |
+| `asistencia`              | Registros de asistencia                      |
+| `notificaciones_internas` | Notificaciones del sistema                   |
+| `bloqueos_seguridad`      | Control de bloqueos por intentos fallidos    |
+| `auditorias`              | Registro de acciones relevantes              |
+
+La aplicación utiliza reglas de seguridad de Firestore para controlar el acceso a la información según la autenticación y los permisos correspondientes.
 
 ---
 
-## Estructura del Proyecto
+## Arquitectura del proyecto
 
-```
+El proyecto utiliza una organización modular, separando la lógica común de las funcionalidades específicas de cada módulo.
+
+```text
 lib/
-├── main.dart                          # Entrada y configuración de Firebase
+├── main.dart
+│
 ├── core/
 │   ├── constants/
-│   │   ├── app_config.dart           # Configuración: roles, cargos, permisos
-│   │   └── app_colors.dart           # Paleta de colores
 │   ├── services/
-│   │   ├── security_service.dart     # Seguridad: bloqueos y validaciones
-│   │   ├── audit_service.dart        # Auditoría de cambios
-│   │   ├── notificacion_service.dart # Notificaciones internas
-│   │   ├── logging_service.dart      # Registro de logs
-│   │   └── orden_trabajo_service.dart # Lógica de órdenes
-│   ├── models/                        # Modelos de datos
-│   ├── theme/                         # Temas (claro/oscuro)
-│   ├── validators/                    # Validadores de entrada
-│   ├── guards/                        # Guards de protección de rutas
-│   └── injection.dart                 # Inyección de dependencias
+│   ├── models/
+│   ├── theme/
+│   ├── validators/
+│   ├── guards/
+│   └── injection.dart
+│
 ├── features/
 │   ├── auth/
 │   │   ├── presentation/
-│   │   │   ├── pages/
-│   │   │   │   ├── login_page.dart
-│   │   │   │   ├── home_page.dart
-│   │   │   │   ├── personal_list_page.dart
-│   │   │   │   ├── my_profile_page.dart
-│   │   │   │   └── recuperar_clave_page.dart
-│   │   │   └── viewmodels/
-│   │   │       ├── login_viewmodel.dart
-│   │   │       ├── personal_viewmodel.dart
-│   │   │       └── asistencia_viewmodel.dart
 │   │   ├── domain/
-│   │   │   ├── repositories/
-│   │   │   ├── usecases/
-│   │   │   └── entities/
 │   │   └── data/
-│   │       ├── datasources/
-│   │       └── repositories/
+│   │
 │   ├── orden_trabajo/
 │   │   ├── presentation/
 │   │   ├── domain/
 │   │   └── data/
+│   │
 │   ├── insumos/
 │   │   ├── presentation/
 │   │   ├── domain/
 │   │   └── data/
+│   │
 │   ├── bodega/
 │   │   ├── presentation/
 │   │   ├── domain/
 │   │   └── data/
+│   │
 │   └── notificaciones/
 │       ├── presentation/
 │       ├── domain/
 │       └── data/
+│
 ├── assets/
 │   └── images/
-│       └── logo_fuentes.jfif
-└── rut_validator/                     # Paquete local de validación RUT
+│
+└── rut_validator/
+```
+
+### Organización por capas
+
+Cada módulo utiliza una separación entre:
+
+* **Presentation:** interfaces, páginas y ViewModels.
+* **Domain:** entidades, casos de uso y contratos de repositorios.
+* **Data:** fuentes de datos y repositorios.
+
+La carpeta `core` contiene componentes compartidos entre los distintos módulos de la aplicación.
+
+---
+
+# Funcionalidades
+
+## 1. Autenticación
+
+El sistema incorpora un módulo de autenticación para controlar el acceso de los usuarios.
+
+Características:
+
+* Inicio de sesión mediante RUT y contraseña.
+* Validación de credenciales.
+* Control de intentos fallidos.
+* Bloqueo temporal después de múltiples intentos incorrectos.
+* Recuperación de contraseña.
+* Gestión de sesión.
+* Control de acceso según rol.
+
+El sistema contempla un máximo de **5 intentos fallidos**, seguido de un bloqueo temporal de **15 minutos**.
+
+---
+
+## 2. Gestión de trabajadores
+
+Permite administrar la información del personal de la empresa.
+
+Características:
+
+* Creación de trabajadores.
+* Edición de información.
+* Visualización de perfiles.
+* Asignación de cargos.
+* Asignación de roles.
+* Validación de combinaciones entre cargos y roles.
+* Registro de modificaciones mediante auditoría.
+
+---
+
+## 3. Órdenes de trabajo
+
+Permite gestionar las órdenes asociadas a los procesos de producción.
+
+Características:
+
+* Creación de órdenes.
+* Edición de órdenes.
+* Visualización y seguimiento.
+* Asignación de trabajadores.
+* Control de estados.
+* Actualización de información en tiempo real.
+
+### Estados principales
+
+```text
+Pendiente
+En Progreso
+Completado
 ```
 
 ---
 
-## Módulos Principales
+## 4. Gestión de inventario
 
-### **1. Autenticación (Auth)**
-- Login con RUT y contraseña
-- Validación de intentos fallidos (máx 5, bloqueo 15 min)
-- Recuperación de contraseña
-- Gestión de sesiones locales y Firebase
-- Roles: Operario, Jefe, Administrador
+El sistema permite administrar los insumos utilizados por la imprenta.
 
-### **2. Gestión de Trabajadores**
-- CRUD de perfiles de trabajadores
-- Asignación de cargos y roles
-- Validación de combinación cargo-rol
-- Auditoría de cambios
+Incluye:
 
-### **3. Órdenes de Trabajo**
-- Crear, editar y visualizar órdenes
-- Asignación a operarios
-- Estado: Pendiente, En Progreso, Completado
-- Seguimiento en tiempo real
-
-### **4. Gestión de Inventario**
-- Catálogo de insumos
-- Control de bodega (entradas/salidas)
-- Gestión de proveedores
-- Movimientos con auditoría
-
-### **5. Asistencia y Control de Horario**
-- Marcaje de entrada/salida
-- Historial de asistencia
-- Control con timeout entre marcajes
-- Integración con Firebase
-
-### **6. Notificaciones**
-- Sistema de notificaciones internas
-- Historial de notificaciones por rol
-- Contador de notificaciones sin leer
-
-### **7. Seguridad y Auditoría**
-- Control de acceso por rol y cargo
-- Bloqueo automático tras intentos fallidos
-- Registro de todas las acciones
-- Validación de permisos en UI y API
+* Catálogo de insumos.
+* Registro de existencias.
+* Entradas de inventario.
+* Salidas de inventario.
+* Gestión de bodega.
+* Gestión de proveedores.
+* Historial de movimientos.
+* Auditoría de operaciones.
 
 ---
 
-## Control de Acceso (RBAC)
+## 5. Asistencia
 
-### Roles del Sistema
+El módulo de asistencia permite registrar la jornada laboral de los trabajadores.
 
-| Rol | Descripción | Acceso |
-|-----|-------------|--------|
-| **Operario** | Personal operativo | Ver tareas asignadas, marcar asistencia |
-| **Jefe** | Supervisión de área | Crear órdenes, supervisar inventario |
-| **Administrador** | Acceso total | Gestión de todo, auditoría, reportes |
+Características:
 
-### Cargos Permitidos
+* Marcaje de entrada.
+* Marcaje de salida.
+* Consulta del historial.
+* Control de tiempo entre marcajes.
+* Almacenamiento de registros en Firestore.
 
+---
+
+## 6. Notificaciones
+
+El sistema cuenta con un mecanismo de notificaciones internas.
+
+Permite:
+
+* Generar notificaciones.
+* Consultar notificaciones.
+* Mostrar cantidad de notificaciones pendientes.
+* Mantener un historial.
+* Filtrar notificaciones según el rol del usuario.
+
+---
+
+# Seguridad
+
+La aplicación incorpora diferentes mecanismos para proteger el acceso y controlar las operaciones realizadas por los usuarios.
+
+### Control de acceso
+
+Se utiliza un modelo de **RBAC (Role-Based Access Control)** para determinar las funcionalidades disponibles para cada usuario.
+
+### Protección de autenticación
+
+* Control de intentos fallidos.
+* Bloqueo temporal.
+* Gestión de sesiones.
+* Recuperación de contraseña.
+
+### Auditoría
+
+Las acciones relevantes del sistema pueden registrarse mediante el módulo de auditoría, permitiendo mantener un historial de operaciones.
+
+### Validación de permisos
+
+Los permisos se controlan tanto en la interfaz de la aplicación como mediante las reglas correspondientes del backend.
+
+---
+
+# Roles del sistema
+
+El sistema contempla tres roles principales:
+
+| Rol               | Descripción                  | Principales permisos                                                 |
+| ----------------- | ---------------------------- | -------------------------------------------------------------------- |
+| **Operario**      | Personal operativo           | Consultar tareas asignadas y registrar asistencia                    |
+| **Jefe**          | Supervisión de áreas         | Gestionar órdenes y supervisar operaciones                           |
+| **Administrador** | Gestión completa del sistema | Administrar usuarios, inventario, órdenes, auditoría y configuración |
+
+### Cargos
+
+Los cargos disponibles se relacionan con los roles correspondientes.
+
+```text
+Operario
+├── Operario de Impresión
+└── Operario de Corte
+
+Jefe
+├── Jefe de Taller
+└── Encargado de Bodega
+
+Administrador
+├── Administrador
+└── Gerente
 ```
-Operario: Operario de Impresión, Operario de Corte
-Jefe: Jefe de Taller, Encargado de Bodega
-Administrador: Administrador, Gerente
+
+---
+
+# Compilación
+
+## Android
+
+Para generar una versión de producción:
+
+```bash
+flutter build apk --release
 ```
+
+El archivo generado se encontrará en:
+
+```text
+build/app/outputs/flutter-apk/app-release.apk
+```
+
+## Web
+
+Para generar la versión web:
+
+```bash
+flutter build web --release --base-href "./"
+```
+
+Los archivos generados estarán disponibles en:
+
+```text
+build/web/
+```
+
+---
+
+# Estructura de servicios principales
+
+Dentro de `core/services/` se encuentran servicios compartidos por diferentes módulos:
+
+| Servicio                     | Función                                   |
+| ---------------------------- | ----------------------------------------- |
+| `security_service.dart`      | Gestión de seguridad y bloqueos           |
+| `audit_service.dart`         | Registro de auditoría                     |
+| `notificacion_service.dart`  | Gestión de notificaciones                 |
+| `logging_service.dart`       | Registro de eventos y logs                |
+| `orden_trabajo_service.dart` | Lógica relacionada con órdenes de trabajo |
+
+---
+
+# Validación de RUT
+
+El sistema incorpora un validador de RUT mediante un paquete local ubicado en:
+
+```text
+lib/rut_validator/
+```
+
+Este componente permite validar el formato y dígito verificador de los RUT utilizados por el sistema.
+
+---
+
+# Credenciales de prueba
+
+Las credenciales de prueba deben ser proporcionadas por el administrador o responsable del proyecto.
+
+Se contemplan usuarios correspondientes a:
+
+* Operario de Impresión.
+* Jefe de Taller.
+* Administrador.
+
+**No se almacenan contraseñas ni credenciales administrativas directamente en este repositorio.**
+
+---
+
+# Estado del proyecto
+
+Proyecto desarrollado como sistema de gestión empresarial para una imprenta, utilizando Flutter y Firebase como tecnologías principales.
+
+El sistema contempla módulos de:
+
+* Autenticación.
+* Gestión de trabajadores.
+* Órdenes de trabajo.
+* Inventario.
+* Bodega.
+* Proveedores.
+* Asistencia.
+* Notificaciones.
+* Seguridad.
+* Auditoría.
+
+---
+
+# Licencia
+
+Proyecto desarrollado con fines académicos.
+
+El uso, modificación o distribución del código queda sujeto a las condiciones establecidas por los responsables del proyecto.
