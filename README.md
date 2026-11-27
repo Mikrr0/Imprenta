@@ -1,5 +1,8 @@
 # proyecto
 
+> **Configura tu propio Firebase antes de ejecutar.** Consulta [Android y web](docs/FIREBASE_SETUP.md) y [los límites de seguridad](docs/SECURITY.md). No se incluye una instancia compartida.
+
+
 A new Flutter project.
 
 ## Getting Started
