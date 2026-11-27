@@ -1,5 +1,8 @@
 # Sistema de Gestión de Imprenta
 
+> **Configura tu propio Firebase antes de ejecutar.** Consulta [Android y web](docs/FIREBASE_SETUP.md) y [los límites de seguridad](docs/SECURITY.md). No se incluye una instancia compartida.
+
+
 Aplicación desarrollada en **Flutter** para la gestión integral de las operaciones de una imprenta. El sistema permite administrar trabajadores, órdenes de trabajo, inventario, asistencia y notificaciones, incorporando autenticación, control de acceso por roles y auditoría de acciones.
 
 ## Descripción general
@@ -81,28 +84,18 @@ cd Imprenta
 flutter pub get
 ```
 
-### 3. Configurar Firebase
+### 3. Configurar una instancia propia de Firebase
 
-Si el entorno local todavía no está configurado, utilizar FlutterFire CLI:
-
-```bash
-flutterfire configure --project=YOUR_FIREBASE_PROJECT_ID
-```
-
-Este proceso genera la configuración necesaria para conectar la aplicación con Firebase.
+Sigue [la guía de configuración](docs/FIREBASE_SETUP.md). Android requiere tu
+`android/app/google-services.json` local; web requiere completar
+`config/firebase.local.json` a partir del ejemplo versionado.
 
 ### 4. Ejecutar la aplicación
 
-Para ejecutar en un dispositivo Android o emulador:
-
 ```bash
-flutter run
-```
-
-Para ejecutar en Google Chrome:
-
-```bash
-flutter run -d chrome
+flutter run -d chrome --dart-define-from-file=config/firebase.local.json
+# Android, con el archivo local de tu proyecto:
+flutter run -d <ID_DEL_DISPOSITIVO_ANDROID>
 ```
 
 ---
@@ -141,7 +134,7 @@ Se utiliza para almacenar y sincronizar la información del sistema.
 | `bloqueos_seguridad`      | Control de bloqueos por intentos fallidos    |
 | `auditorias`              | Registro de acciones relevantes              |
 
-La aplicación utiliza reglas de seguridad de Firestore para controlar el acceso a la información según la autenticación y los permisos correspondientes.
+Las reglas desplegadas de Firestore no están versionadas en este repositorio. Deben configurarse y verificarse en tu propia instancia; consulta [el alcance de seguridad](docs/SECURITY.md).
 
 ---
 
@@ -331,7 +324,7 @@ Las acciones relevantes del sistema pueden registrarse mediante el módulo de au
 
 ### Validación de permisos
 
-Los permisos se controlan tanto en la interfaz de la aplicación como mediante las reglas correspondientes del backend.
+La interfaz contiene controles de permisos. La autorización efectiva debe garantizarse mediante reglas o un backend confiable; no pudo verificarse desde este repositorio.
 
 ---
 
@@ -386,7 +379,7 @@ build/app/outputs/flutter-apk/app-release.apk
 Para generar la versión web:
 
 ```bash
-flutter build web --release --base-href "./"
+flutter build web --release --dart-define-from-file=config/firebase.local.json --base-href "./"
 ```
 
 Los archivos generados estarán disponibles en:
