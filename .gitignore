@@ -43,3 +43,25 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Configuración local de Firebase y credenciales
+.env
+.env.*
+!.env.example
+/config/*.local.json
+/android/app/google-services.json
+/android/app/src/**/google-services.json
+**/GoogleService-Info.plist
+/lib/firebase_options*.dart
+/.firebaserc
+/.firebase/
+**/*service-account*.json
+**/*service_account*.json
+**/serviceAccount*.json
+**/key.properties
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
