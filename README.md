@@ -1,5 +1,8 @@
 # Proyecto - Sistema de Gestión de Imprenta
 
+> **Configura tu propio Firebase antes de ejecutar.** Consulta [Android y web](docs/FIREBASE_SETUP.md) y [los límites de seguridad](docs/SECURITY.md). No se incluye una instancia compartida.
+
+
 Aplicación Flutter para gestión integral de operaciones de imprenta con autenticación basada en Firebase, control de inventario, gestión de trabajadores y órdenes de producción.
 
 ## Descripción General
@@ -148,40 +151,19 @@ cd proyecto
 flutter pub get
 ```
 
-### 3. Configurar Firebase (si no está configurado)
+### 3. Configurar una instancia propia de Firebase
 
-```bash
-flutterfire configure --project=YOUR_FIREBASE_PROJECT_ID
-```
+Sigue [la guía de configuración](docs/FIREBASE_SETUP.md). Android requiere tu
+`android/app/google-services.json` local; web requiere completar
+`config/firebase.local.json` a partir del ejemplo versionado.
 
 ### 4. Ejecutar la aplicación
 
 ```bash
-# En dispositivo Android o emulador
-flutter run
-
-# En navegador web
-flutter run -d chrome
+flutter run -d chrome --dart-define-from-file=config/firebase.local.json
+# Android, con el archivo local de tu proyecto:
+flutter run -d <ID_DEL_DISPOSITIVO_ANDROID>
 ```
-
-### 5. Compilar para Producción
-
-```bash
-# APK para Android
-flutter build apk --release
-# Ubicación: build/app/outputs/flutter-apk/app-release.apk (50.7 MB)
-
-# Versión Web
-flutter build web --release --base-href "./"
-# Ubicación: build/web/
-```
-
-### Credenciales de Prueba
-
-Solicitar credenciales al administrador del sistema para:
-- **Operario de Impresión** (Rol: Operario)
-- **Jefe de Taller** (Rol: Jefe)
-- **Administrador** (Rol: Administrador - Acceso total)
 
 ---
 
